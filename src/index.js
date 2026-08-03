@@ -161,6 +161,11 @@ module.exports = async function (options) {
   //   purge: argv['--purge'] || argv['-p'],
   // };
 
+  // Never initialize on postinstall: it reaches arbitrary INIT_CWD roots via transitive installs, so a package.json with no preparePackage block never opted in
+  if (options.isPostInstall && !theirPackageJSON.preparePackage) {
+    return;
+  }
+
   // Fix their package.json
   theirPackageJSON.main = theirPackageJSON.main || './dist/index.js';
   theirPackageJSON.preparePackage = theirPackageJSON.preparePackage || {};

@@ -51,7 +51,7 @@ npx prepare-package
 * Cleans up sensitive files (`.env`, `.DS_Store`, etc.) before publish
 * Purges jsDelivr CDN cache after publish
 * Watch mode for both copy and bundle types
-* Auto-adds `prepare` and `prepare:watch` scripts to consumer's `package.json`
+* Auto-adds `prepare` and `prepare:watch` scripts to consumer's `package.json` (on prepare runs; postinstall only touches a `package.json` that already carries a `preparePackage` block)
 
 ## Configuration
 

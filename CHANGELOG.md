@@ -17,6 +17,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ---
 ## [Unreleased]
 
+### Fixed
+- (no issue) — Postinstall no longer initializes a `package.json` that has no `preparePackage` block. It runs from npm's `INIT_CWD`, so a transitive install could scaffold an uninvolved project root (scripts, config block, `main`); non-opted-in roots are now left byte-unchanged.
+
 ---
 ## [2.2.0] - 2026-08-03
 ### Added

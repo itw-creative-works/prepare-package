@@ -16,6 +16,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 ## [Unreleased]
+
+---
+## [2.2.0] - 2026-08-03
 ### Added
 - (no issue) — `hooks.afterBlocking` config: set it to `true` to make `after` hook failures throw and abort the prepare flow. Defaults to `false`, so existing consumers keep the warn-and-continue behavior.
 

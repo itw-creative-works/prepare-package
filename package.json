@@ -15,7 +15,7 @@
     "dist"
   ],
   "scripts": {
-    "test": "./node_modules/mocha/bin/mocha test/ --recursive --timeout=10000",
+    "test": "./node_modules/mocha/bin/mocha.js test/ --recursive --timeout=10000",
     "start": "npm run prepare:watch",
     "prepare": "node -e \"require('./src/index.js')()\"",
     "prepare:watch": "node -e \"require('./src/watch.js')()\"",

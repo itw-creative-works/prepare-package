@@ -291,9 +291,15 @@ module.exports = async function (options) {
   }
 
   // Run the `after` hook
-  // Non-blocking — failures warn but don't break the prepare flow (same philosophy as CDN purge).
+  // Non-blocking by default — failures warn but don't break the prepare flow (same philosophy as
+  // CDN purge). Opt in to blocking with `hooks.afterBlocking: true`.
   if (isLivePreparation && !options.isPostInstall && !options.singleFile) {
-    await runHook(theirPackageJSON.preparePackage.hooks.after, options.cwd, 'after', false);
+    await runHook(
+      theirPackageJSON.preparePackage.hooks.after,
+      options.cwd,
+      'after',
+      theirPackageJSON.preparePackage.hooks.afterBlocking === true,
+    );
   }
 
   // If purge is disabled, then return

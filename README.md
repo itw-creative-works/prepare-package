@@ -161,7 +161,26 @@ Run arbitrary shell commands before or after the copy/bundle step. Useful for fe
 | Hook | When it runs | On failure |
 |------|-------------|-----------|
 | `before` | After publish safety checks, before the copy/bundle step | **Blocks** — throws and aborts prepare |
-| `after` | After the copy/bundle step, before the CDN purge | **Warns** — logs a warning and continues |
+| `after` | After the copy/bundle step, before the CDN purge | **Warns** — logs a warning and continues (unless `afterBlocking` is set) |
+
+#### Blocking the `after` hook
+
+Set `hooks.afterBlocking` to `true` when the `after` hook does real build work (vendoring files, generating artifacts) and a failure should abort the prepare instead of shipping an incomplete package:
+
+```json
+{
+  "preparePackage": {
+    "hooks": {
+      "after": "node scripts/vendor-docs.js",
+      "afterBlocking": true
+    }
+  }
+}
+```
+
+| Key | Default | Description |
+|-----|---------|-------------|
+| `hooks.afterBlocking` | `false` | When `true`, an `after` hook failure throws and aborts prepare instead of warning |
 
 Both hooks accept a single command string or an array of commands:
 

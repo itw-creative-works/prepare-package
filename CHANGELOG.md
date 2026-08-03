@@ -15,6 +15,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - `Security` in case of vulnerabilities.
 
 ---
+## [Unreleased]
+### Added
+- (no issue) — `hooks.afterBlocking` config: set it to `true` to make `after` hook failures throw and abort the prepare flow. Defaults to `false`, so existing consumers keep the warn-and-continue behavior.
+
+---
 ## [2.1.0] - 2026-04-10
 ### Added
 - `hooks.before` and `hooks.after` config — run arbitrary shell commands before or after the copy/bundle step. Commands can be a single string or an array of strings. `before` hook failures block the prepare flow; `after` hook failures warn and continue. Hooks are skipped in watch mode and during postinstall.

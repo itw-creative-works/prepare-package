@@ -22,8 +22,8 @@ describe(`${package.name}`, () => {
   describe('.method()', () => {
 
     // Method tests
-    it('this => that', () => {
-      return assert.equal(lib, {});
+    it('exports a function', () => {
+      return assert.equal(typeof lib, 'function');
     });
 
   });

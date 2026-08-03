@@ -17,10 +17,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ---
 ## [Unreleased]
 
+---
+
+## [2.2.1] - 2026-08-03
 ### Fixed
 - (no issue) — Postinstall no longer initializes a `package.json` that has no `preparePackage` block. It runs from npm's `INIT_CWD`, so a transitive install could scaffold an uninvolved project root (scripts, config block, `main`); non-opted-in roots are now left byte-unchanged.
-
----
 ## [2.2.0] - 2026-08-03
 ### Added
 - (no issue) — `hooks.afterBlocking` config: set it to `true` to make `after` hook failures throw and abort the prepare flow. Defaults to `false`, so existing consumers keep the warn-and-continue behavior.

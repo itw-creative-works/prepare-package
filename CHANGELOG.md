@@ -16,11 +16,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 ## [Unreleased]
+
+### Fixed
+- [#1](https://github.com/itw-creative-works/prepare-package/issues/1) - A publish no longer deletes your `.env` files. It stops when the package would hold one, and names the file and the line that keeps it out.
+
+## [2.3.0] - 2026-12-28
+
 ### Changed
 - (no issue) - Needs `wonderful-fetch` 2.0.8 or newer, which no longer brings the install counter `itwcw-package-analytics`.
 
 ### Fixed
-- [#1](https://github.com/itw-creative-works/prepare-package/issues/1) - A publish no longer deletes your `.env` files. It stops when the package would hold one, and names the file and the line that keeps it out.
 - (no issue) - A fresh clone installs before its `dist/` is built.
 
 ---

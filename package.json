@@ -15,11 +15,12 @@
     "dist"
   ],
   "scripts": {
-    "test": "./node_modules/mocha/bin/mocha.js test/ --recursive --timeout=10000",
+    "test": "npm run build && ./node_modules/mocha/bin/mocha.js test/ --recursive --timeout=10000",
     "start": "npm run prepare:watch",
     "prepare": "node -e \"require('./src/index.js')()\"",
     "prepare:watch": "node -e \"require('./src/watch.js')()\"",
-    "postinstall": "node -e \"require('./dist/index.js')({cwd: process.env.INIT_CWD, isPostInstall: true})\""
+    "postinstall": "node -e \"require('fs').existsSync('./dist/index.js') && require('./dist/index.js')({cwd: process.env.INIT_CWD, isPostInstall: true})\"",
+    "build": "node -e \"require('./src/index.js')()\""
   },
   "engines": {
     "node": ">=12"
@@ -50,9 +51,10 @@
     "chokidar": "^5.0.0",
     "esbuild": "^0.28.0",
     "fs-jetpack": "^5.1.0",
-    "wonderful-fetch": "^2.0.5"
+    "wonderful-fetch": "^2.0.8"
   },
   "devDependencies": {
     "mocha": "^11.7.5"
-  }
+  },
+  "private": false
 }

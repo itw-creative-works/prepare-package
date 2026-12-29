@@ -60,7 +60,8 @@ All config lives in `preparePackage` key in the consumer's `package.json`:
 
 ### Publish Safety
 - Blocks publish if any local `file:` dependencies are found
-- Removes sensitive files (`.env`, `.DS_Store`, etc.) from the package
+- Blocks publish if the finished package would hold an `.env` or `.env.<anything>` file (not `.env.example`, `.env.sample`, `.env.template`), checked against npm's own list (`npm pack --dry-run --json`)
+- Removes leftover files (`.DS_Store`, `Thumbs.db`, `firebase-debug.log`) from the folder
 - Purges jsDelivr CDN cache after publish
 
 ### Key Details

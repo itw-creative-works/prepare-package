@@ -48,7 +48,8 @@ npx prepare-package
 * Bundle mode: builds ESM, CJS, and/or IIFE outputs via esbuild
 * **Before/after hooks** — run arbitrary shell commands as part of the prepare lifecycle
 * Blocks `npm publish` when local `file:` dependencies are detected
-* Cleans up sensitive files (`.env`, `.DS_Store`, etc.) before publish
+* Blocks `npm publish` when the package would hold an `.env` or `.env.<anything>` file (`.env.example`, `.env.sample` and `.env.template` may go)
+* Cleans up leftover files (`.DS_Store`, `Thumbs.db`, `firebase-debug.log`) before publish
 * Purges jsDelivr CDN cache after publish
 * Watch mode for both copy and bundle types
 * Auto-adds `prepare` and `prepare:watch` scripts to consumer's `package.json` (on prepare runs; postinstall only touches a `package.json` that already carries a `preparePackage` block)
@@ -160,8 +161,8 @@ Run arbitrary shell commands before or after the copy/bundle step. Useful for fe
 
 | Hook | When it runs | On failure |
 |------|-------------|-----------|
-| `before` | After publish safety checks, before the copy/bundle step | **Blocks** — throws and aborts prepare |
-| `after` | After the copy/bundle step, before the CDN purge | **Warns** — logs a warning and continues (unless `afterBlocking` is set) |
+| `before` | After the local dependency check, before the copy/bundle step | **Blocks**: throws and aborts prepare |
+| `after` | After the copy/bundle step, before the `.env` check and the CDN purge | **Warns**: logs a warning and continues (unless `afterBlocking` is set) |
 
 #### Blocking the `after` hook
 
@@ -218,8 +219,12 @@ npm run prepare:watch
 When running via `npm publish`, prepare-package will:
 
 1. **Block local dependencies** — fails if any `file:`, `../`, `./`, `/`, or `~` dependency versions are found
-2. **Remove sensitive files** — deletes `.env`, `.env.local`, `.env.development`, `.env.production`, `firebase-debug.log`, `.DS_Store`, `Thumbs.db` from the package
-3. **Purge CDN cache** — purges the jsDelivr cache for your package after publish
+2. **Remove leftover files**: deletes `firebase-debug.log`, `.DS_Store` and `Thumbs.db` from your folder
+3. **Block `.env` files**: fails if the finished package would hold an `.env` or `.env.<anything>` file
+   - `.env.example`, `.env.sample` and `.env.template` are made to be shared, so they may go
+   - It asks npm for the list (`npm pack --dry-run --json`) and says for each file how to keep it out: add `"!dist/.env"` to `files`, take an entry that names the file out of `files`, or add `/.env` to `.npmignore` or `.gitignore`
+   - It does not delete your `.env` files. A build in copy mode still clears the output folder first, so an `.env` file you made by hand inside `dist/` goes with it
+4. **Purge CDN cache**: purges the jsDelivr cache for your package after publish
 
 ## Questions
 If you are still having difficulty, post a question to [the Prepare Package issues page](https://github.com/itw-creative-works/prepare-package/issues).

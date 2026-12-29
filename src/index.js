@@ -1,9 +1,13 @@
 const jetpack = require('fs-jetpack');
 const fetch = require('wonderful-fetch');
 const path = require('path');
-const { spawn } = require('child_process');
+const { spawn, execSync } = require('child_process');
 const { default: chalk } = require('chalk');
 const logger = require('./logger');
+
+// A publish that would carry an .env file stops: it holds the developer's own keys. These three are made to be shared
+const ENV_FILE = /^\.env(\..+)?$/;
+const SHARED_ENV_FILES = ['.env.example', '.env.sample', '.env.template'];
 
 /**
  * Run a single shell command and resolve/reject when it exits.
@@ -97,7 +101,82 @@ function checkForLocalDependencies(packageJSON) {
   return localDeps;
 }
 
+/**
+ * Ask npm which files the package would hold.
+ *
+ * @param {string} cwd - Root of the package
+ * @returns {string[]} - Paths from the package root, with forward slashes
+ */
+function listPackageFiles(cwd) {
+  const output = execSync('npm pack --dry-run --json --ignore-scripts', {
+    cwd: cwd,
+    encoding: 'utf8',
+    stdio: 'pipe',
+    maxBuffer: Infinity,
+    // npm 10 runs `prepare` here in spite of --ignore-scripts; this makes that run return at once
+    env: { ...process.env, PREPARE_PACKAGE_LISTING: 'true' },
+  });
+
+  // npm 12 answers with an object keyed by package name, older versions with an array
+  return Object.values(JSON.parse(output))[0].files.map((file) => file.path);
+}
+
+/**
+ * Say how to keep a file out of the package.
+ *
+ * @param {string} file - Path from the package root, as npm lists it
+ * @param {string} cwd - Root of the package
+ * @param {object} packageJSON - Its package.json
+ * @returns {string} - What to change, and where
+ */
+function getExcludeAdvice(file, cwd, packageJSON) {
+  if (packageJSON.files) {
+    // npm keeps a file that `files` names itself, whatever "!<file>" says beside it
+    const entry = packageJSON.files.find((name) => path.posix.join('/', name) === `/${file}`);
+
+    return entry
+      ? `take "${entry}" out of \`files\` in package.json`
+      : `add "!${file}" to \`files\` in package.json`;
+  }
+
+  // npm reads .gitignore only while there is no .npmignore, so a new .npmignore would let the ignored files in
+  const ignoreFile = jetpack.exists(path.join(cwd, '.npmignore')) ? '.npmignore' : '.gitignore';
+
+  return `add /${file} to ${ignoreFile}`;
+}
+
+/**
+ * Stop the publish when the package would hold an .env file.
+ *
+ * @param {string} cwd - Root of the package
+ * @param {object} packageJSON - Its package.json
+ */
+function blockEnvFiles(cwd, packageJSON) {
+  const envFiles = listPackageFiles(cwd).filter((file) => {
+    const name = path.basename(file);
+
+    return ENV_FILE.test(name) && !SHARED_ENV_FILES.includes(name);
+  });
+
+  if (envFiles.length === 0) {
+    return;
+  }
+
+  logger.error('Cannot publish with an .env file in the package!');
+  logger.error('npm would publish these files. Keep each one out as its line says:');
+  envFiles.forEach((file) => {
+    logger.error(`  - ${file}: ${getExcludeAdvice(file, cwd, packageJSON)}`);
+  });
+
+  throw new Error('Publishing blocked: Keep .env files out of the package before publishing to npm');
+}
+
 module.exports = async function (options) {
+  // The listing in listPackageFiles() started this run, and only wants the files as they are
+  if (process.env.PREPARE_PACKAGE_LISTING) {
+    return;
+  }
+
   // Set the options
   options = options || {};
   options.purge = typeof options.purge === 'undefined' ? true : options.purge;
@@ -139,10 +218,6 @@ module.exports = async function (options) {
       'firebase-debug.log',
       '.DS_Store',
       'Thumbs.db',
-      '.env',
-      '.env.local',
-      '.env.development',
-      '.env.production',
     ];
 
     filesToRemove.forEach(fileName => {
@@ -289,12 +364,6 @@ module.exports = async function (options) {
     }
   }
 
-  // Handle post install
-  if (options.isPostInstall) {
-    // Send analytics
-    // ... moveed to another package
-  }
-
   // Run the `after` hook
   // Non-blocking by default — failures warn but don't break the prepare flow (same philosophy as
   // CDN purge). Opt in to blocking with `hooks.afterBlocking: true`.
@@ -305,6 +374,11 @@ module.exports = async function (options) {
       'after',
       theirPackageJSON.preparePackage.hooks.afterBlocking === true,
     );
+  }
+
+  // Check the finished package: the copy and the `after` hook can both bring an .env file in
+  if (isPublishing) {
+    blockEnvFiles(options.cwd, theirPackageJSON);
   }
 
   // If purge is disabled, then return
